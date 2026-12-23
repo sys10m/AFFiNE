@@ -507,6 +507,21 @@ type CalendarCalDAVProviderPresetObjectType {
   requiresAppPassword: Boolean
 }
 
+type NextcloudAccountObjectType {
+  createdAt: DateTime!
+  id: String!
+  rootFolder: String!
+  serverUrl: String!
+  updatedAt: DateTime!
+  username: String!
+}
+
+type NextcloudLoginFlowObjectType {
+  loginUrl: String!
+  pollEndpoint: String!
+  pollToken: String!
+}
+
 type CalendarEventObjectType {
   allDay: Boolean!
   description: String
@@ -1508,6 +1523,13 @@ input LinkCalendarAccountInput {
   redirectUri: String
 }
 
+input LinkNextcloudAccountInput {
+  appPassword: String!
+  rootFolder: String
+  serverUrl: String!
+  username: String!
+}
+
 input ListUserInput {
   features: [FeatureType!]
   first: Int = 20
@@ -1723,6 +1745,7 @@ type Mutation {
   leaveWorkspace(sendLeaveMail: Boolean @deprecated(reason: "no used anymore"), workspaceId: String!, workspaceName: String @deprecated(reason: "no longer used")): Boolean!
   linkCalDAVAccount(input: LinkCalDAVAccountInput!): CalendarAccountObjectType!
   linkCalendarAccount(input: LinkCalendarAccountInput!): String!
+  linkNextcloudAccount(input: LinkNextcloudAccountInput!): NextcloudAccountObjectType!
 
   """mention user in a doc"""
   mentionUser(input: MentionInput!): ID!
@@ -1776,11 +1799,15 @@ type Mutation {
   setBlob(blob: Upload!, workspaceId: String!): String!
   settleTranscriptTask(taskId: String!, workspaceId: String!): TranscriptionResultType
   submitTranscriptTask(blob: Upload, blobId: String!, blobs: [Upload!], input: SubmitAudioTranscriptionInput, workspaceId: String!): TranscriptionResultType
+  pollNextcloudLoginFlow(input: PollNextcloudLoginFlowInput!): NextcloudAccountObjectType
+  startNextcloudLoginFlow(input: StartNextcloudLoginFlowInput!): NextcloudLoginFlowObjectType!
   unlinkCalendarAccount(accountId: String!): Boolean!
+  unlinkNextcloudAccount(accountId: String!): Boolean!
 
   """update app configuration"""
   updateAppConfig(updates: [UpdateAppConfigInput!]!): JSONObject!
   updateCalendarAccount(accountId: String!, refreshIntervalMinutes: Int!): CalendarAccountObjectType
+  updateNextcloudAccount(accountId: String!, rootFolder: String!): NextcloudAccountObjectType
 
   """Update a comment content"""
   updateComment(input: CommentUpdateInput!): Boolean!
@@ -1976,6 +2003,13 @@ type PaginatedNotificationObjectType {
   edges: [NotificationObjectTypeEdge!]!
   pageInfo: PageInfo!
   totalCount: Int!
+}
+
+input PollNextcloudLoginFlowInput {
+  pollEndpoint: String!
+  pollToken: String!
+  rootFolder: String
+  serverUrl: String!
 }
 
 input PaginationInput {
@@ -2354,6 +2388,7 @@ type ServerConfigType {
   baseUrl: String!
   calendarCalDAVProviders: [CalendarCalDAVProviderPresetObjectType!]!
   calendarProviders: [CalendarProviderType!]!
+  nextcloudEnabled: Boolean!
 
   """credentials requirement"""
   credentialsRequirement: CredentialsRequirementType!
@@ -2418,6 +2453,10 @@ type StreamObject {
   toolCallId: String
   toolName: String
   type: String!
+}
+
+input StartNextcloudLoginFlowInput {
+  serverUrl: String!
 }
 
 input SubmitAudioTranscriptionInput {
@@ -2737,6 +2776,7 @@ type UserType {
   """User avatar url"""
   avatarUrl: String
   calendarAccounts: [CalendarAccountObjectType!]!
+  nextcloudAccounts: [NextcloudAccountObjectType!]!
   copilot(workspaceId: String): Copilot!
 
   """User email verified"""

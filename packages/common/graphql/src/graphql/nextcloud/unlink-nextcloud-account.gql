@@ -1,0 +1,3 @@
+mutation unlinkNextcloudAccount($accountId: String!) {
+  unlinkNextcloudAccount(accountId: $accountId)
+}

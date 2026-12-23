@@ -12,13 +12,30 @@ import { ReadwiseCrawler } from './entities/readwise-crawler';
 import { IntegrationWriter } from './entities/writer';
 import { IntegrationService } from './services/integration';
 import { IntegrationPropertyService } from './services/integration-property';
+import { NextcloudService } from './services/nextcloud';
 import { CalendarStore } from './store/calendar';
 import { IntegrationRefStore } from './store/integration-ref';
 import { ReadwiseStore } from './store/readwise';
 
 export { IntegrationService };
 export { CalendarIntegration } from './entities/calendar';
+export { NextcloudService } from './services/nextcloud';
 export type { CalendarEvent } from './type';
+export type {
+  LinkNextcloudAccountInput,
+  NextcloudAccount,
+  NextcloudBrowseResult,
+  NextcloudFileRef,
+  NextcloudFolderEntry,
+  NextcloudLoginFlow,
+} from './types/nextcloud';
+export {
+  nextcloudContentPath,
+  nextcloudFilesPath,
+  nextcloudMetaPath,
+  nextcloudPreviewPath,
+  nextcloudUploadPath,
+} from './utils/nextcloud-urls';
 export { IntegrationTypeIcon } from './views/icon';
 export { DocIntegrationPropertiesTable } from './views/properties-table';
 
@@ -41,6 +58,7 @@ export function configureIntegrationModule(framework: Framework) {
     ])
     .store(CalendarStore, [WorkspaceService, WorkspaceServerService])
     .entity(CalendarIntegration, [CalendarStore])
+    .service(NextcloudService, [WorkspaceServerService])
     .scope(DocScope)
     .service(IntegrationPropertyService, [DocService]);
 }

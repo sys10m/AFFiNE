@@ -15,6 +15,8 @@ pub enum SafeFetchMethod {
   Put,
   Propfind,
   Report,
+  Mkcol,
+  Search,
 }
 
 #[napi(object)]
@@ -111,6 +113,8 @@ impl From<SafeFetchMethod> for safefetch::SafeFetchMethod {
       SafeFetchMethod::Put => safefetch::SafeFetchMethod::Put,
       SafeFetchMethod::Propfind => safefetch::SafeFetchMethod::Propfind,
       SafeFetchMethod::Report => safefetch::SafeFetchMethod::Report,
+      SafeFetchMethod::Mkcol => safefetch::SafeFetchMethod::Mkcol,
+      SafeFetchMethod::Search => safefetch::SafeFetchMethod::Search,
     }
   }
 }

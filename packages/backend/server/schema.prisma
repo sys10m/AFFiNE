@@ -34,6 +34,7 @@ model User {
   // Invite others to join the workspace
   connectedAccounts           ConnectedAccount[]
   calendarAccounts            CalendarAccount[]
+  nextcloudAccounts           NextcloudAccount[]
   mcpCredentials              McpCredential[]
   sessions                    UserSession[]
   aiSessions                  AiSession[]
@@ -1552,4 +1553,21 @@ model CalendarEventInstance {
   @@unique([calendarEventId, recurrenceId])
   @@index([calendarEventId, startAtUtc])
   @@map("calendar_event_instances")
+}
+
+model NextcloudAccount {
+  id                   String   @id @default(uuid()) @db.VarChar
+  userId               String   @map("user_id") @db.VarChar
+  serverUrl            String   @map("server_url") @db.VarChar
+  username             String   @db.VarChar
+  encryptedAppPassword String   @map("encrypted_app_password") @db.Text
+  rootFolder           String   @default("/AFFiNE") @map("root_folder") @db.VarChar
+  createdAt            DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt            DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, serverUrl, username])
+  @@index([userId])
+  @@map("nextcloud_accounts")
 }

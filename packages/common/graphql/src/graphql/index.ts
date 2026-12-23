@@ -2453,6 +2453,88 @@ export const mentionUserMutation = {
 }`,
 };
 
+export const linkNextcloudAccountMutation = {
+  id: 'linkNextcloudAccountMutation' as const,
+  op: 'linkNextcloudAccount',
+  query: `mutation linkNextcloudAccount($input: LinkNextcloudAccountInput!) {
+  linkNextcloudAccount(input: $input) {
+    id
+    serverUrl
+    username
+    rootFolder
+    createdAt
+    updatedAt
+  }
+}`,
+};
+
+export const nextcloudAccountsQuery = {
+  id: 'nextcloudAccountsQuery' as const,
+  op: 'nextcloudAccounts',
+  query: `query nextcloudAccounts {
+  currentUser {
+    nextcloudAccounts {
+      id
+      serverUrl
+      username
+      rootFolder
+      createdAt
+      updatedAt
+    }
+  }
+}`,
+};
+
+export const pollNextcloudLoginFlowMutation = {
+  id: 'pollNextcloudLoginFlowMutation' as const,
+  op: 'pollNextcloudLoginFlow',
+  query: `mutation pollNextcloudLoginFlow($input: PollNextcloudLoginFlowInput!) {
+  pollNextcloudLoginFlow(input: $input) {
+    id
+    serverUrl
+    username
+    rootFolder
+    createdAt
+    updatedAt
+  }
+}`,
+};
+
+export const startNextcloudLoginFlowMutation = {
+  id: 'startNextcloudLoginFlowMutation' as const,
+  op: 'startNextcloudLoginFlow',
+  query: `mutation startNextcloudLoginFlow($input: StartNextcloudLoginFlowInput!) {
+  startNextcloudLoginFlow(input: $input) {
+    loginUrl
+    pollToken
+    pollEndpoint
+  }
+}`,
+};
+
+export const unlinkNextcloudAccountMutation = {
+  id: 'unlinkNextcloudAccountMutation' as const,
+  op: 'unlinkNextcloudAccount',
+  query: `mutation unlinkNextcloudAccount($accountId: String!) {
+  unlinkNextcloudAccount(accountId: $accountId)
+}`,
+};
+
+export const updateNextcloudAccountMutation = {
+  id: 'updateNextcloudAccountMutation' as const,
+  op: 'updateNextcloudAccount',
+  query: `mutation updateNextcloudAccount($accountId: String!, $rootFolder: String!) {
+  updateNextcloudAccount(accountId: $accountId, rootFolder: $rootFolder) {
+    id
+    serverUrl
+    username
+    rootFolder
+    createdAt
+    updatedAt
+  }
+}`,
+};
+
 export const pricesQuery = {
   id: 'pricesQuery' as const,
   op: 'prices',

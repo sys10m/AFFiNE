@@ -1,0 +1,10 @@
+mutation updateNextcloudAccount($accountId: String!, $rootFolder: String!) {
+  updateNextcloudAccount(accountId: $accountId, rootFolder: $rootFolder) {
+    id
+    serverUrl
+    username
+    rootFolder
+    createdAt
+    updatedAt
+  }
+}

@@ -28,6 +28,7 @@ import { FeatureModel } from './feature';
 import { HistoryModel } from './history';
 import { MailDeliveryModel } from './mail-delivery';
 import { McpCredentialModel } from './mcp-credential';
+import { NextcloudAccountModel } from './nextcloud-account';
 import { NotificationModel } from './notification';
 import {
   DocAccessPolicyModel,
@@ -77,6 +78,7 @@ const MODELS = {
   blob: BlobModel,
   mcpCredential: McpCredentialModel,
   calendarAccount: CalendarAccountModel,
+  nextcloudAccount: NextcloudAccountModel,
   calendarSubscription: CalendarSubscriptionModel,
   calendarEvent: CalendarEventModel,
   calendarEventInstance: CalendarEventInstanceModel,
@@ -152,6 +154,7 @@ export * from './doc-user';
 export * from './feature';
 export * from './history';
 export * from './mail-delivery';
+export * from './nextcloud-account';
 export * from './notification';
 export * from './permission-write';
 export * from './user';

@@ -1,0 +1,12 @@
+query nextcloudAccounts {
+  currentUser {
+    nextcloudAccounts {
+      id
+      serverUrl
+      username
+      rootFolder
+      createdAt
+      updatedAt
+    }
+  }
+}

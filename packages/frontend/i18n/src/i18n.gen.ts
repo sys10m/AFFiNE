@@ -9357,6 +9357,74 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.integration.properties"](): string;
     /**
+      * `Nextcloud`
+      */
+    ["com.affine.integration.nextcloud.name"](): string;
+    /**
+      * `Connect a self-hosted Nextcloud server to store and cite files`
+      */
+    ["com.affine.integration.nextcloud.desc"](): string;
+    /**
+      * `Loading Nextcloud accounts…`
+      */
+    ["com.affine.integration.nextcloud.loading"](): string;
+    /**
+      * `No Nextcloud accounts connected yet.`
+      */
+    ["com.affine.integration.nextcloud.empty"](): string;
+    /**
+      * `Connect Nextcloud`
+      */
+    ["com.affine.integration.nextcloud.connect-title"](): string;
+    /**
+      * `https://cloud.example.com`
+      */
+    ["com.affine.integration.nextcloud.server-placeholder"](): string;
+    /**
+      * `Username`
+      */
+    ["com.affine.integration.nextcloud.username-placeholder"](): string;
+    /**
+      * `App password`
+      */
+    ["com.affine.integration.nextcloud.password-placeholder"](): string;
+    /**
+      * `Connect with Login Flow`
+      */
+    ["com.affine.integration.nextcloud.login-flow"](): string;
+    /**
+      * `Finish signing in to Nextcloud in the new window. This page will connect automatically.`
+      */
+    ["com.affine.integration.nextcloud.login-flow-wait"](): string;
+    /**
+      * `Connect with app password`
+      */
+    ["com.affine.integration.nextcloud.app-password"](): string;
+    /**
+      * `Nextcloud account connected`
+      */
+    ["com.affine.integration.nextcloud.connect-success"](): string;
+    /**
+      * `Failed to connect Nextcloud`
+      */
+    ["com.affine.integration.nextcloud.connect-error"](): string;
+    /**
+      * `Disconnect`
+      */
+    ["com.affine.integration.nextcloud.disconnect"](): string;
+    /**
+      * `Failed to disconnect Nextcloud`
+      */
+    ["com.affine.integration.nextcloud.disconnect-error"](): string;
+    /**
+      * `Default folder`
+      */
+    ["com.affine.integration.nextcloud.folder-label"](): string;
+    /**
+      * `Failed to update the Nextcloud folder`
+      */
+    ["com.affine.integration.nextcloud.folder-error"](): string;
+    /**
       * `Calendar`
       */
     ["com.affine.integration.calendar.name"](): string;

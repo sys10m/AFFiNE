@@ -7699,10 +7699,9 @@ dependencies = [
 [[package]]
 name = "safefetch"
 version = "0.1.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "69a2a7c208b48e0fb427db7d16ce97ed87982cfc2484ba4407f1eafb45055364"
 dependencies = [
  "anyhow",
+ "base64-simd",
  "hickory-resolver",
  "image",
  "reqwest",

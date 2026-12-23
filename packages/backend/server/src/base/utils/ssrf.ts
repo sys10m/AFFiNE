@@ -80,7 +80,18 @@ export async function safeFetch(
 ): Promise<Response> {
   const url = rawUrl.toString();
   const method = String(init.method ?? 'GET').toUpperCase();
-  if (!['GET', 'HEAD', 'POST', 'PUT', 'PROPFIND', 'REPORT'].includes(method)) {
+  if (
+    ![
+      'GET',
+      'HEAD',
+      'POST',
+      'PUT',
+      'PROPFIND',
+      'REPORT',
+      'MKCOL',
+      'SEARCH',
+    ].includes(method)
+  ) {
     throw new Error(`Unsupported safeFetch method: ${method}`);
   }
 

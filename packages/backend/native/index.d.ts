@@ -1766,7 +1766,9 @@ export type SafeFetchMethod =  'get'|
 'post'|
 'put'|
 'propfind'|
-'report';
+'report'|
+'mkcol'|
+'search';
 
 export interface SafeFetchRequest {
   url: string
