@@ -23,6 +23,7 @@ export type NextcloudFilePickerProps = {
   onClose: () => void;
   onSelect: (files: NextcloudFileRef[]) => void;
   onConnect?: () => void;
+  onUpload?: () => void;
 };
 
 function parentPath(path: string) {
@@ -45,6 +46,7 @@ export const NextcloudFilePicker = ({
   onClose,
   onSelect,
   onConnect,
+  onUpload,
 }: NextcloudFilePickerProps) => {
   const t = useI18n();
   const browseErrorMessage =
@@ -228,6 +230,14 @@ export const NextcloudFilePicker = ({
               })}
             </div>
             <div className={styles.pickerFooter}>
+              {onUpload ? (
+                <Button
+                  data-testid="nextcloud-file-picker-upload"
+                  onClick={onUpload}
+                >
+                  {t['com.affine.database.nextcloud-file.upload']()}
+                </Button>
+              ) : null}
               <Button onClick={onClose}>
                 {t['com.affine.database.nextcloud-file.cancel']()}
               </Button>

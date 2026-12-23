@@ -42,6 +42,7 @@ export const useAISpecs = () => {
       .linkedDoc(framework)
       .paragraph(enableAI)
       .mobile(framework)
+      .nextcloud(framework)
       .electron(framework)
       .linkPreview(framework)
       .iconPicker(framework)

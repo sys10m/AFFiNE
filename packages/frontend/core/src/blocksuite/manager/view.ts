@@ -19,6 +19,7 @@ import { ElectronViewExtension } from '@affine/core/blocksuite/view-extensions/e
 import { AffineIconPickerExtension } from '@affine/core/blocksuite/view-extensions/icon-picker';
 import { AffineLinkPreviewExtension } from '@affine/core/blocksuite/view-extensions/link-preview-service';
 import { MobileViewExtension } from '@affine/core/blocksuite/view-extensions/mobile';
+import { NextcloudViewExtension } from '@affine/core/blocksuite/view-extensions/nextcloud';
 import { PdfViewExtension } from '@affine/core/blocksuite/view-extensions/pdf';
 import { AffineThemeViewExtension } from '@affine/core/blocksuite/view-extensions/theme';
 import { TurboRendererViewExtension } from '@affine/core/blocksuite/view-extensions/turbo-renderer';
@@ -57,6 +58,7 @@ type Configure = {
   turboRenderer: (enableTurboRenderer?: boolean) => Configure;
   pdf: (enablePDFEmbedPreview?: boolean, reactToLit?: ReactToLit) => Configure;
   mobile: (framework?: FrameworkProvider) => Configure;
+  nextcloud: (framework?: FrameworkProvider) => Configure;
   ai: (enable?: boolean, framework?: FrameworkProvider) => Configure;
   electron: (framework?: FrameworkProvider) => Configure;
   linkPreview: (framework?: FrameworkProvider) => Configure;
@@ -98,6 +100,7 @@ class ViewProvider {
       CloudViewExtension,
       PdfViewExtension,
       MobileViewExtension,
+      NextcloudViewExtension,
       AIViewExtension,
       ElectronViewExtension,
       AffineLinkPreviewExtension,
@@ -125,6 +128,7 @@ class ViewProvider {
       turboRenderer: this._configureTurboRenderer,
       pdf: this._configurePdf,
       mobile: this._configureMobile,
+      nextcloud: this._configureNextcloud,
       ai: this._configureAI,
       electron: this._configureElectron,
       linkPreview: this._configureLinkPreview,
@@ -149,6 +153,7 @@ class ViewProvider {
       .turboRenderer()
       .pdf()
       .mobile()
+      .nextcloud()
       .ai()
       .electron()
       .linkPreview()
@@ -314,6 +319,11 @@ class ViewProvider {
 
   private readonly _configureMobile = (framework?: FrameworkProvider) => {
     this._manager.configure(MobileViewExtension, { framework });
+    return this.config;
+  };
+
+  private readonly _configureNextcloud = (framework?: FrameworkProvider) => {
+    this._manager.configure(NextcloudViewExtension, { framework });
     return this.config;
   };
 

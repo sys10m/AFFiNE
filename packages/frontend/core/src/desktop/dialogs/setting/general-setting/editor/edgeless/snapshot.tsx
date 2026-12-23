@@ -62,6 +62,7 @@ export const EdgelessSnapshot = (props: Props) => {
       .foundation(framework)
       .theme(framework)
       .database(framework)
+      .nextcloud(framework)
       .linkedDoc(framework)
       .codeBlockPreview(framework).value;
     return manager

@@ -114,6 +114,7 @@ const usePatchSpecs = (mode: DocMode, shared?: boolean) => {
       .linkedDoc(framework)
       .paragraph(enableAI)
       .mobile(framework)
+      .nextcloud(framework)
       .electron(framework)
       .linkPreview(framework)
       .codeBlockPreview(framework)

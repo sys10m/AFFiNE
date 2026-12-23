@@ -9517,6 +9517,30 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.database.nextcloud-file.cancel"](): string;
     /**
+      * `Nextcloud`
+      */
+    ["com.affine.note.nextcloud-file.badge"](): string;
+    /**
+      * `Loading Nextcloud file…`
+      */
+    ["com.affine.note.nextcloud-file.loading"](): string;
+    /**
+      * `Connect Nextcloud in Settings to cite this file.`
+      */
+    ["com.affine.note.nextcloud-file.unconnected"](): string;
+    /**
+      * `Could not load Nextcloud file metadata.`
+      */
+    ["com.affine.note.nextcloud-file.fallback"](): string;
+    /**
+      * `Nextcloud file`
+      */
+    ["com.affine.note.nextcloud-file.slash-name"](): string;
+    /**
+      * `Cite a file from Nextcloud.`
+      */
+    ["com.affine.note.nextcloud-file.slash-desc"](): string;
+    /**
       * `Calendar`
       */
     ["com.affine.integration.calendar.name"](): string;

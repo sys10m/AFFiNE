@@ -178,6 +178,7 @@ const usePreviewExtensions = () => {
       .iconPicker(framework)
       .linkedDoc(framework)
       .paragraph(enableAI)
+      .nextcloud(framework)
       .linkPreview(framework)
       .codeBlockPreview(framework).value;
     const specs = manager.get('preview-page');
