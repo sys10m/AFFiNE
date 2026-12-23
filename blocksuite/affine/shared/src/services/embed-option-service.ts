@@ -9,6 +9,11 @@ export type EmbedOptions = {
   urlRegex: RegExp;
   styles: EmbedCardStyle[];
   viewType: 'card' | 'embed';
+  /**
+   * Optional dynamic matcher. When provided, it is used instead of `urlRegex`
+   * so integrations can match origins that are only known at runtime.
+   */
+  matchUrl?: (url: string) => boolean;
 };
 
 export interface EmbedOptionProvider {
@@ -49,8 +54,10 @@ export class EmbedOptionService
   getEmbedBlockOptions = (url: string): EmbedOptions | null => {
     const entries = this._embedBlockRegistry.entries();
     for (const [options] of entries) {
-      const regex = options.urlRegex;
-      if (regex.test(url)) return options;
+      const matched = options.matchUrl
+        ? options.matchUrl(url)
+        : options.urlRegex.test(url);
+      if (matched) return options;
     }
     return null;
   };

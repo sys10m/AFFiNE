@@ -4,6 +4,7 @@ import { StoreExtensionManager } from '@blocksuite/affine/ext-loader';
 import { getInternalStoreExtensions } from '@blocksuite/affine/extensions/store';
 
 import { FeatureFlagStoreExtension } from '../store-extensions/feature-flag';
+import { NextcloudStoreExtension } from '../store-extensions/nextcloud';
 
 interface Configure {
   init: () => Configure;
@@ -28,6 +29,7 @@ class StoreProvider {
     this._manager = new StoreExtensionManager([
       ...getInternalStoreExtensions(),
       AIStoreExtension,
+      NextcloudStoreExtension,
       FeatureFlagStoreExtension,
     ]);
   }
