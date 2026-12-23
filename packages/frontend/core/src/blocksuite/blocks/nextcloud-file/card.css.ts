@@ -84,3 +84,9 @@ export const hint = style({
   fontSize: cssVar('fontXs'),
   lineHeight: '18px',
 });
+
+export const missing = style({
+  color: cssVarV2.status.error,
+  fontSize: cssVar('fontXs'),
+  lineHeight: '18px',
+});

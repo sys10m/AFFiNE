@@ -6,6 +6,7 @@ import { html } from 'lit';
 import { NextcloudFileCard, type NextcloudFileCardStatus } from './card';
 import { NextcloudEditorBridgeIdentifier } from './editor-service';
 import type { NextcloudFileBlockModel } from './model';
+import { refreshNextcloudCardFile } from './refresh';
 import { fileRefFromBlockProps, resolveNextcloudFileFromUrl } from './resolve';
 
 const renderCard = uniReactRoot.createUniComponent(NextcloudFileCard);
@@ -36,6 +37,9 @@ export class NextcloudFileBlockComponent extends BlockComponent<NextcloudFileBlo
       onPreview: (next: NextcloudFileRef) => this.openPreview(next),
       onOpenInNextcloud: (next: NextcloudFileRef) => this.openInNextcloud(next),
       onConnect: () => this.bridge?.openSettings(),
+      onRefresh: () => {
+        this.refreshMeta(true).catch(() => undefined);
+      },
     };
   }
 
@@ -44,19 +48,24 @@ export class NextcloudFileBlockComponent extends BlockComponent<NextcloudFileBlo
   }
 
   private openPreview(file: NextcloudFileRef) {
-    const peekView = this.bridge?.peekView;
-    if (!peekView) {
-      this.openInNextcloud(file);
-      return;
-    }
-    peekView.peekView
-      .open({
-        type: 'nextcloud-file',
-        data: { file },
-      })
-      .catch(err => {
-        console.error('Failed to open Nextcloud file preview', err);
-        this.openInNextcloud(file);
+    this.refreshMeta(false)
+      .catch(() => undefined)
+      .finally(() => {
+        const next = this.file ?? file;
+        const peekView = this.bridge?.peekView;
+        if (!peekView) {
+          this.openInNextcloud(next);
+          return;
+        }
+        peekView.peekView
+          .open({
+            type: 'nextcloud-file',
+            data: { file: next },
+          })
+          .catch(err => {
+            console.error('Failed to open Nextcloud file preview', err);
+            this.openInNextcloud(next);
+          });
       });
   }
 
@@ -68,6 +77,22 @@ export class NextcloudFileBlockComponent extends BlockComponent<NextcloudFileBlo
   }
 
   private applyFile(file: NextcloudFileRef, url?: string) {
+    const current = this.file;
+    const nextUrl = url || file.webUrl || this.model.props.url;
+    if (
+      current &&
+      current.accountId === file.accountId &&
+      current.fileId === file.fileId &&
+      current.path === file.path &&
+      current.name === file.name &&
+      current.mime === file.mime &&
+      current.size === file.size &&
+      current.etag === file.etag &&
+      current.webUrl === file.webUrl &&
+      (this.model.props.url || '') === (nextUrl || '')
+    ) {
+      return;
+    }
     this.store.updateBlock(this.model, {
       accountId: file.accountId,
       fileId: file.fileId,
@@ -77,8 +102,29 @@ export class NextcloudFileBlockComponent extends BlockComponent<NextcloudFileBlo
       size: file.size,
       etag: file.etag,
       webUrl: file.webUrl,
-      url: url || file.webUrl || this.model.props.url,
+      url: nextUrl,
     });
+  }
+
+  private async refreshMeta(force = false) {
+    const file = this.file;
+    const bridge = this.bridge;
+    if (!file || !bridge) {
+      return;
+    }
+    const outcome = await refreshNextcloudCardFile(file, bridge.nextcloud, {
+      force,
+    });
+    if (outcome.status === 'missing') {
+      this._status = 'missing';
+      this.syncCard();
+      return;
+    }
+    if (outcome.status === 'updated') {
+      this.applyFile(outcome.file);
+      this._status = 'ready';
+      this.syncCard();
+    }
   }
 
   private async resolveIfNeeded() {
@@ -90,6 +136,7 @@ export class NextcloudFileBlockComponent extends BlockComponent<NextcloudFileBlo
     if (existing?.name && existing.path) {
       this._status = 'ready';
       this.syncCard();
+      this.refreshMeta(false).catch(() => undefined);
       return;
     }
 
@@ -126,6 +173,7 @@ export class NextcloudFileBlockComponent extends BlockComponent<NextcloudFileBlo
       } else {
         this.applyFile(result.file, url);
         this._status = 'ready';
+        this.refreshMeta(false).catch(() => undefined);
       }
     } catch (err) {
       console.error('Failed to resolve Nextcloud note card', err);

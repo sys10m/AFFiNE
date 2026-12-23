@@ -9517,6 +9517,34 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.database.nextcloud-file.cancel"](): string;
     /**
+      * `Refresh metadata`
+      */
+    ["com.affine.database.nextcloud-file.refresh"](): string;
+    /**
+      * `Missing or moved in Nextcloud`
+      */
+    ["com.affine.database.nextcloud-file.missing"](): string;
+    /**
+      * `Default Nextcloud folder`
+      */
+    ["com.affine.database.nextcloud-file.default-folder"](): string;
+    /**
+      * `/AFFiNE`
+      */
+    ["com.affine.database.nextcloud-file.default-folder-placeholder"](): string;
+    /**
+      * `Save folder`
+      */
+    ["com.affine.database.nextcloud-file.default-folder-save"](): string;
+    /**
+      * `Use account default`
+      */
+    ["com.affine.database.nextcloud-file.default-folder-clear"](): string;
+    /**
+      * `Uploads and the file picker for this column start in this folder. Leave empty to use the account default folder.`
+      */
+    ["com.affine.database.nextcloud-file.default-folder-hint"](): string;
+    /**
       * `Nextcloud`
       */
     ["com.affine.note.nextcloud-file.badge"](): string;
@@ -9532,6 +9560,14 @@ export function useAFFiNEI18N(): {
       * `Could not load Nextcloud file metadata.`
       */
     ["com.affine.note.nextcloud-file.fallback"](): string;
+    /**
+      * `This file is missing or was moved in Nextcloud.`
+      */
+    ["com.affine.note.nextcloud-file.missing"](): string;
+    /**
+      * `Refresh metadata`
+      */
+    ["com.affine.note.nextcloud-file.refresh"](): string;
     /**
       * `Nextcloud file`
       */

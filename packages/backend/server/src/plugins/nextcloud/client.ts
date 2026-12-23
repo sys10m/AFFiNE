@@ -72,6 +72,33 @@ export const normalizeRelativePath = (path?: string | null) => {
   return decoded.join('/');
 };
 
+export const normalizeAbsolutePath = (path: string) => {
+  const trimmed = path.trim();
+  const withSlash = trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
+  const collapsed = withSlash.replace(/\/+/g, '/');
+  const segments = collapsed.split('/').filter(Boolean);
+  if (segments.some(segment => segment === '.' || segment === '..')) {
+    throw new GraphqlBadRequest({
+      code: 'nextcloud_invalid_path',
+      message: 'Nextcloud path is invalid.',
+    });
+  }
+  return segments.length === 0 ? '/' : `/${segments.join('/')}`;
+};
+
+export const resolveFolderPath = (rootFolder: string, path?: string | null) => {
+  const root = normalizeRootFolder(rootFolder);
+  if (!path || path === '/') {
+    return root;
+  }
+  const trimmed = path.trim();
+  if (trimmed.startsWith('/')) {
+    return normalizeAbsolutePath(trimmed);
+  }
+  const relative = normalizeRelativePath(trimmed);
+  return relative ? `${root}/${relative}` : root;
+};
+
 export const encodeDavPath = (path: string) =>
   path
     .split('/')
@@ -173,9 +200,10 @@ export class NextcloudClient {
     mime?: string | null;
     body: Buffer;
   }): Promise<NextcloudFileRef> {
-    const rootFolder = normalizeRootFolder(params.rootFolder);
-    const relative = normalizeRelativePath(params.relativePath);
-    const folderPath = relative ? `${rootFolder}/${relative}` : rootFolder;
+    const folderPath = resolveFolderPath(
+      params.rootFolder,
+      params.relativePath
+    );
     await this.ensureFolder(folderPath);
     const filePath = `${folderPath}/${params.filename}`;
     const putResponse = await this.request(this.davUrl(filePath), {
@@ -211,10 +239,8 @@ export class NextcloudClient {
     rootFolder: string;
     path?: string | null;
   }) {
-    const rootFolder = normalizeRootFolder(params.rootFolder);
-    const relative = normalizeRelativePath(params.path);
-    const folderPath = relative ? `${rootFolder}/${relative}` : rootFolder;
-    await this.ensureFolder(rootFolder);
+    const folderPath = resolveFolderPath(params.rootFolder, params.path);
+    await this.ensureFolder(folderPath);
     const resources = await this.propfind(folderPath, 1);
     const folders = [];
     const files: NextcloudFileRef[] = [];

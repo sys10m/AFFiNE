@@ -21,5 +21,6 @@ export {
   NextcloudFileBlockSchemaExtension,
 } from './model';
 export { NextcloudFilePasteWatcher } from './paste-watcher';
+export { refreshNextcloudCardFile } from './refresh';
 export { resolveNextcloudFileFromUrl } from './resolve';
 export { nextcloudSlashMenuConfig } from './slash-menu';

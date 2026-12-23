@@ -38,6 +38,18 @@ describe('nextcloud-file property config', () => {
       []
     );
     expect(
+      nextcloudFilePropertyModelConfig.config.propertyData.default()
+    ).toEqual({});
+    expect(
+      nextcloudFilePropertyModelConfig.config.propertyData.schema.parse({
+        defaultFolder: '/AFFiNE/Receipts',
+        accountId: 'acc-1',
+      })
+    ).toEqual({
+      defaultFolder: '/AFFiNE/Receipts',
+      accountId: 'acc-1',
+    });
+    expect(
       nextcloudFilePropertyModelConfig.config.rawValue.toString({
         value: [
           {

@@ -270,6 +270,81 @@ ${matches
         return;
       }
 
+      if (req.method === 'MOVE') {
+        const destination = String(req.headers.destination ?? '');
+        if (!destination) {
+          res.writeHead(400);
+          res.end();
+          return;
+        }
+        const destUrl = new URL(destination, 'http://localhost');
+        if (!destUrl.pathname.startsWith(davPrefix)) {
+          res.writeHead(409);
+          res.end();
+          return;
+        }
+        const destPath = decodeURIComponent(
+          destUrl.pathname.slice(davPrefix.length) || '/'
+        );
+        const source = getNode(userPath);
+        if (!source) {
+          res.writeHead(404);
+          res.end();
+          return;
+        }
+        const sourceSegments = userPath.split('/').filter(Boolean);
+        const sourceName = sourceSegments.pop();
+        if (!sourceName) {
+          res.writeHead(400);
+          res.end();
+          return;
+        }
+        const sourceParentPath = sourceSegments.length
+          ? `/${sourceSegments.join('/')}`
+          : '/';
+        const sourceParent = getNode(sourceParentPath);
+        const destSegments = destPath.split('/').filter(Boolean);
+        const destName = destSegments.pop();
+        if (!destName) {
+          res.writeHead(400);
+          res.end();
+          return;
+        }
+        const destParentPath = `/${destSegments.join('/')}`;
+        ensureFolder(destParentPath === '/' ? '/' : destParentPath);
+        const destParent = getNode(
+          destParentPath === '/' ? '/' : destParentPath
+        );
+        if (!sourceParent?.isFolder || !destParent?.isFolder) {
+          res.writeHead(409);
+          res.end();
+          return;
+        }
+        sourceParent.children.delete(sourceName);
+        source.name = destName;
+        source.etag = `"${nextFileId++}"`;
+        destParent.children.set(destName, source);
+        res.writeHead(201);
+        res.end();
+        return;
+      }
+
+      if (req.method === 'DELETE') {
+        const segments = userPath.split('/').filter(Boolean);
+        const name = segments.pop();
+        const parentPath = segments.length ? `/${segments.join('/')}` : '/';
+        const parent = getNode(parentPath);
+        if (!name || !parent?.children.has(name)) {
+          res.writeHead(404);
+          res.end();
+          return;
+        }
+        parent.children.delete(name);
+        res.writeHead(204);
+        res.end();
+        return;
+      }
+
       if (req.method === 'PUT') {
         const segments = userPath.split('/').filter(Boolean);
         const filename = segments.pop();
@@ -366,6 +441,27 @@ ${responses.join('\n')}
     username,
     password,
     requests,
+    async move(fromPath: string, toPath: string) {
+      const response = await fetch(
+        `http://127.0.0.1:${port}${davPrefix}${fromPath
+          .split('/')
+          .map(segment => encodeURIComponent(segment))
+          .join('/')}`,
+        {
+          method: 'MOVE',
+          headers: {
+            Authorization: authHeader,
+            Destination: `http://127.0.0.1:${port}${davPrefix}${toPath
+              .split('/')
+              .map(segment => encodeURIComponent(segment))
+              .join('/')}`,
+          },
+        }
+      );
+      if (!response.ok && response.status !== 201 && response.status !== 204) {
+        throw new Error(`Mock Nextcloud MOVE failed (${response.status})`);
+      }
+    },
     seedFile(path: string, content: string, mime = 'text/plain') {
       const segments = path.split('/').filter(Boolean);
       const filename = segments.pop();

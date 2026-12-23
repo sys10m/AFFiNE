@@ -48,3 +48,14 @@ export function removeNextcloudFile(
     item => nextcloudFileKey(item) !== key
   );
 }
+
+export function replaceNextcloudFile(
+  current: NextcloudFileRefValue[] | null | undefined,
+  file: NextcloudFileRefValue | NextcloudFileRef
+): NextcloudFileRef[] {
+  const normalized = normalizeNextcloudFileRef(file);
+  const key = nextcloudFileKey(normalized);
+  return parseNextcloudFileCellValue(current).map(item =>
+    nextcloudFileKey(item) === key ? normalized : item
+  );
+}

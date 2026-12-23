@@ -11,7 +11,8 @@ export type NextcloudFileCardStatus =
   | 'ready'
   | 'loading'
   | 'unconnected'
-  | 'fallback';
+  | 'fallback'
+  | 'missing';
 
 export type NextcloudFileCardProps = {
   file: NextcloudFileRef | null;
@@ -20,6 +21,7 @@ export type NextcloudFileCardProps = {
   onPreview: (file: NextcloudFileRef) => void;
   onOpenInNextcloud: (file: NextcloudFileRef) => void;
   onConnect?: () => void;
+  onRefresh?: () => void;
 };
 
 function breadcrumb(path: string) {
@@ -47,6 +49,7 @@ export const NextcloudFileCard = ({
   onPreview,
   onOpenInNextcloud,
   onConnect,
+  onRefresh,
 }: NextcloudFileCardProps) => {
   const t = useI18n();
   const title =
@@ -81,7 +84,7 @@ export const NextcloudFileCard = ({
           {t['com.affine.note.nextcloud-file.badge']()}
         </div>
       </div>
-      {file && status !== 'unconnected' ? (
+      {file && status !== 'unconnected' && status !== 'missing' ? (
         <div className={styles.meta} data-testid="nextcloud-file-card-meta">
           {metaLine(file) || url}
         </div>
@@ -91,9 +94,19 @@ export const NextcloudFileCard = ({
             ? t['com.affine.note.nextcloud-file.unconnected']()
             : status === 'loading'
               ? t['com.affine.note.nextcloud-file.loading']()
-              : t['com.affine.note.nextcloud-file.fallback']()}
+              : status === 'missing'
+                ? t['com.affine.note.nextcloud-file.missing']()
+                : t['com.affine.note.nextcloud-file.fallback']()}
         </div>
       )}
+      {file && status === 'missing' ? (
+        <div
+          className={styles.missing}
+          data-testid="nextcloud-file-card-missing"
+        >
+          {metaLine(file) || file.name}
+        </div>
+      ) : null}
       <div className={styles.actions}>
         {file && status !== 'unconnected' ? (
           <button
@@ -134,6 +147,20 @@ export const NextcloudFileCard = ({
           >
             {t['com.affine.database.nextcloud-file.connect']()}
           </Button>
+        ) : null}
+        {onRefresh && status !== 'unconnected' && status !== 'loading' ? (
+          <button
+            type="button"
+            className={styles.actionButton}
+            data-testid="nextcloud-file-card-refresh"
+            onClick={event => {
+              event.stopPropagation();
+              event.preventDefault();
+              onRefresh();
+            }}
+          >
+            {t['com.affine.note.nextcloud-file.refresh']()}
+          </button>
         ) : null}
       </div>
     </div>
