@@ -15,6 +15,7 @@ import type { TemplateResult } from 'lit';
 import { firstValueFrom, map, race } from 'rxjs';
 
 import type { AIChatBlockModel } from '../../../blocksuite/ai/blocks';
+import type { NextcloudFileRef } from '../../integration/types/nextcloud';
 import { resolveLinkToDoc } from '../../navigation';
 import type { WorkbenchOpenOptions } from '../../workbench/entities/workbench';
 import type { WorkbenchService } from '../../workbench/services/workbench';
@@ -78,6 +79,13 @@ export type CustomTemplatePeekViewInfo = {
   template: TemplateResult;
 };
 
+export type NextcloudFilePeekViewInfo = {
+  type: 'nextcloud-file';
+  data: {
+    file: NextcloudFileRef;
+  };
+};
+
 export type ActivePeekView = {
   target: PeekViewTarget;
   info:
@@ -86,7 +94,8 @@ export type ActivePeekView = {
     | AttachmentPeekViewInfo
     | CustomTemplatePeekViewInfo
     | AIChatBlockPeekViewInfo
-    | ImageListPeekViewInfo;
+    | ImageListPeekViewInfo
+    | NextcloudFilePeekViewInfo;
 };
 
 const isEmbedLinkedDocModel = (
