@@ -142,6 +142,7 @@ export class NextcloudService extends Service {
             options.mime || file.type || 'application/octet-stream',
         },
         body: file,
+        timeout: 0,
       }
     );
     return (await response.json()) as NextcloudFileRef;
@@ -178,11 +179,25 @@ export class NextcloudService extends Service {
     return this.absoluteUrl(nextcloudPreviewPath(accountId, fileId));
   }
 
+  async fetchContent(accountId: string, fileId: string): Promise<Blob> {
+    const response = await this.fetch(nextcloudContentPath(accountId, fileId), {
+      timeout: 0,
+    });
+    return await response.blob();
+  }
+
+  async fetchPreview(accountId: string, fileId: string): Promise<Blob> {
+    const response = await this.fetch(nextcloudPreviewPath(accountId, fileId), {
+      timeout: 0,
+    });
+    return await response.blob();
+  }
+
   openUrl(file: Pick<NextcloudFileRef, 'webUrl'>) {
     return file.webUrl;
   }
 
-  private async fetch(path: string, init?: RequestInit) {
+  private async fetch(path: string, init?: RequestInit & { timeout?: number }) {
     const server = this.server;
     if (!server) {
       throw new Error('No server available');

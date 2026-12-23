@@ -9425,6 +9425,98 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.integration.nextcloud.folder-error"](): string;
     /**
+      * `Nextcloud File`
+      */
+    ["com.affine.database.nextcloud-file.name"](): string;
+    /**
+      * `Upload to Nextcloud`
+      */
+    ["com.affine.database.nextcloud-file.upload"](): string;
+    /**
+      * `Pick from Nextcloud`
+      */
+    ["com.affine.database.nextcloud-file.pick"](): string;
+    /**
+      * `Connect Nextcloud in Settings`
+      */
+    ["com.affine.database.nextcloud-file.connect"](): string;
+    /**
+      * `Connect a Nextcloud account to attach files.`
+      */
+    ["com.affine.database.nextcloud-file.unconnected"](): string;
+    /**
+      * `Open in Nextcloud`
+      */
+    ["com.affine.database.nextcloud-file.open"](): string;
+    /**
+      * `Remove`
+      */
+    ["com.affine.database.nextcloud-file.remove"](): string;
+    /**
+      * `Preview`
+      */
+    ["com.affine.database.nextcloud-file.preview"](): string;
+    /**
+      * `Download`
+      */
+    ["com.affine.database.nextcloud-file.download"](): string;
+    /**
+      * `Failed to upload to Nextcloud`
+      */
+    ["com.affine.database.nextcloud-file.upload-error"](): string;
+    /**
+      * `Failed to download from Nextcloud`
+      */
+    ["com.affine.database.nextcloud-file.download-error"](): string;
+    /**
+      * `Failed to load Nextcloud files`
+      */
+    ["com.affine.database.nextcloud-file.browse-error"](): string;
+    /**
+      * `Failed to preview this Nextcloud file`
+      */
+    ["com.affine.database.nextcloud-file.preview-error"](): string;
+    /**
+      * `Choose files from Nextcloud`
+      */
+    ["com.affine.database.nextcloud-file.picker-title"](): string;
+    /**
+      * `Search files`
+      */
+    ["com.affine.database.nextcloud-file.search-placeholder"](): string;
+    /**
+      * `Search`
+      */
+    ["com.affine.database.nextcloud-file.search"](): string;
+    /**
+      * `Search results`
+      */
+    ["com.affine.database.nextcloud-file.search-results"](): string;
+    /**
+      * `This folder is empty`
+      */
+    ["com.affine.database.nextcloud-file.empty-folder"](): string;
+    /**
+      * `Add selected files`
+      */
+    ["com.affine.database.nextcloud-file.add-selected"](): string;
+    /**
+      * `Drop files to upload to Nextcloud`
+      */
+    ["com.affine.database.nextcloud-file.drop"](): string;
+    /**
+      * `Preview is not available for this file type.`
+      */
+    ["com.affine.database.nextcloud-file.preview-unavailable"](): string;
+    /**
+      * `Up`
+      */
+    ["com.affine.database.nextcloud-file.up"](): string;
+    /**
+      * `Cancel`
+      */
+    ["com.affine.database.nextcloud-file.cancel"](): string;
+    /**
       * `Calendar`
       */
     ["com.affine.integration.calendar.name"](): string;

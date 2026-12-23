@@ -16,6 +16,7 @@ import {
   PeekViewModalContainer,
   type PeekViewModalContainerProps,
 } from './modal-container';
+import { NextcloudFilePreviewPeekView } from './nextcloud-file-preview';
 import {
   AttachmentPeekViewControls,
   DefaultPeekViewControls,
@@ -54,6 +55,10 @@ function renderPeekView({ info }: ActivePeekView, animating?: boolean) {
 
   if (info.type === 'ai-chat-block') {
     return <AIChatBlockPeekView model={info.model} host={info.host} />;
+  }
+
+  if (info.type === 'nextcloud-file') {
+    return <NextcloudFilePreviewPeekView file={info.data.file} />;
   }
 
   return null; // unreachable

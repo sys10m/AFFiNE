@@ -12,7 +12,10 @@ import {
   useState,
 } from 'react';
 
-import { CALENDAR_INTEGRATION_SCROLL_ANCHOR } from '../../navigation-constants';
+import {
+  CALENDAR_INTEGRATION_SCROLL_ANCHOR,
+  NEXTCLOUD_INTEGRATION_SCROLL_ANCHOR,
+} from '../../navigation-constants';
 import { SubPageProvider, useSubPageIsland } from '../../sub-page';
 import {
   IntegrationCard,
@@ -48,15 +51,23 @@ export const IntegrationSetting = ({
   );
 
   useEffect(() => {
-    if (scrollAnchor !== CALENDAR_INTEGRATION_SCROLL_ANCHOR) {
+    if (scrollAnchor === CALENDAR_INTEGRATION_SCROLL_ANCHOR) {
+      const hasCalendarSetting = integrationList.some(
+        item => item.id === 'calendar' && 'setting' in item
+      );
+      if (hasCalendarSetting) {
+        setOpened('calendar');
+      }
       return;
     }
 
-    const hasCalendarSetting = integrationList.some(
-      item => item.id === 'calendar' && 'setting' in item
-    );
-    if (hasCalendarSetting) {
-      setOpened('calendar');
+    if (scrollAnchor === NEXTCLOUD_INTEGRATION_SCROLL_ANCHOR) {
+      const hasNextcloudSetting = integrationList.some(
+        item => item.id === 'nextcloud' && 'setting' in item
+      );
+      if (hasNextcloudSetting) {
+        setOpened('nextcloud');
+      }
     }
   }, [integrationList, scrollAnchor]);
 
