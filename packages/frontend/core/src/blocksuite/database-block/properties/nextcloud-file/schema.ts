@@ -43,3 +43,12 @@ export function normalizeNextcloudFileRef(
     webUrl: file.webUrl ?? '',
   };
 }
+
+export const NextcloudFileColumnDataSchema = zod.object({
+  defaultFolder: zod.string().optional(),
+  accountId: zod.string().optional(),
+});
+
+export type NextcloudFileColumnData = zod.TypeOf<
+  typeof NextcloudFileColumnDataSchema
+>;

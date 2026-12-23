@@ -17,6 +17,11 @@ import type {
   NextcloudLoginFlow,
 } from '../types/nextcloud';
 import {
+  NextcloudMetaRefreshCache,
+  type NextcloudMetaRefreshOptions,
+  type NextcloudMetaRefreshResult,
+} from '../utils/nextcloud-meta-refresh';
+import {
   nextcloudContentPath,
   nextcloudFilesPath,
   nextcloudMetaPath,
@@ -28,6 +33,9 @@ import {
 export class NextcloudService extends Service {
   readonly accounts$ = new LiveData<NextcloudAccount[]>([]);
   readonly loading$ = new LiveData(false);
+  private readonly metaCache = new NextcloudMetaRefreshCache(
+    (accountId, fileId) => this.getMeta(accountId, fileId)
+  );
 
   constructor(private readonly workspaceServerService: WorkspaceServerService) {
     super();
@@ -169,6 +177,24 @@ export class NextcloudService extends Service {
   async getMeta(accountId: string, fileId: string): Promise<NextcloudFileRef> {
     const response = await this.fetch(nextcloudMetaPath(accountId, fileId));
     return (await response.json()) as NextcloudFileRef;
+  }
+
+  async refreshFileMeta(
+    file: NextcloudFileRef,
+    options?: NextcloudMetaRefreshOptions
+  ): Promise<NextcloudMetaRefreshResult> {
+    return await this.metaCache.refresh(file, options);
+  }
+
+  async refreshFileMetas(
+    files: NextcloudFileRef[],
+    options?: NextcloudMetaRefreshOptions
+  ): Promise<NextcloudMetaRefreshResult[]> {
+    return await this.metaCache.refreshMany(files, options);
+  }
+
+  invalidateFileMeta(accountId: string, fileId: string) {
+    this.metaCache.invalidate(accountId, fileId);
   }
 
   contentUrl(accountId: string, fileId: string) {

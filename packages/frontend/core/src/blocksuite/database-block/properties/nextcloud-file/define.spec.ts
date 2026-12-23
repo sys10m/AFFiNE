@@ -4,6 +4,7 @@ import {
   appendNextcloudFiles,
   parseNextcloudFileCellValue,
   removeNextcloudFile,
+  replaceNextcloudFile,
 } from './ops';
 import { getNextcloudPreviewKind } from './preview';
 import {
@@ -74,6 +75,13 @@ describe('nextcloud-file property definition', () => {
     expect(
       removeNextcloudFile(deduped, sampleFile).map(file => file.fileId)
     ).toEqual(['99']);
+    expect(
+      replaceNextcloudFile(deduped, {
+        ...sampleFile,
+        name: 'renamed.pdf',
+        path: '/AFFiNE/renamed.pdf',
+      }).map(file => file.name)
+    ).toEqual(['renamed.pdf', 'notes.txt']);
   });
 
   test('classifies preview kinds from mime type and filename', () => {

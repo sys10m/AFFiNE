@@ -192,6 +192,37 @@ describe('NextcloudFilePicker', () => {
     expect(onSelect).toHaveBeenCalledWith([docsListing.files[0]]);
   });
 
+  test('opens in the column default folder', async () => {
+    const browse = vi.fn(async (_accountId: string, path?: string) =>
+      path === '/AFFiNE/Receipts'
+        ? {
+            path: '/AFFiNE/Receipts',
+            folders: [],
+            files: [],
+          }
+        : rootListing
+    );
+
+    render(
+      <NextcloudFilePicker
+        open
+        accountId="acc-1"
+        connected
+        initialPath="/AFFiNE/Receipts"
+        client={{ browse, search: vi.fn() }}
+        onClose={vi.fn()}
+        onSelect={vi.fn()}
+      />
+    );
+
+    await waitFor(() => {
+      expect(browse).toHaveBeenCalledWith('acc-1', '/AFFiNE/Receipts');
+    });
+    expect(screen.getByTestId('nextcloud-file-picker-path').textContent).toBe(
+      '/AFFiNE/Receipts'
+    );
+  });
+
   test('shows an empty folder state', async () => {
     render(
       <NextcloudFilePicker

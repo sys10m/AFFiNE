@@ -1,21 +1,23 @@
 import { propertyType, t } from '@blocksuite/affine/blocks/database';
-import zod from 'zod';
 
 import {
   NextcloudFileCellJsonValueTypeSchema,
   type NextcloudFileCellRawValueType,
   NextcloudFileCellRawValueTypeSchema,
+  NextcloudFileColumnDataSchema,
   normalizeNextcloudFileRef,
 } from './schema';
 
 export type {
   NextcloudFileCellJsonValueType,
   NextcloudFileCellRawValueType,
+  NextcloudFileColumnData,
   NextcloudFileRefValue,
 } from './schema';
 export {
   NextcloudFileCellJsonValueTypeSchema,
   NextcloudFileCellRawValueTypeSchema,
+  NextcloudFileColumnDataSchema,
   NextcloudFileRefSchema,
   normalizeNextcloudFileRef,
 } from './schema';
@@ -26,7 +28,7 @@ export const nextcloudFilePropertyModelConfig =
   nextcloudFileColumnType.modelConfig({
     name: 'Nextcloud File',
     propertyData: {
-      schema: zod.object({}),
+      schema: NextcloudFileColumnDataSchema,
       default: () => ({}),
     },
     rawValue: {

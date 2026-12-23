@@ -30,6 +30,20 @@ export type {
   NextcloudLoginFlow,
 } from './types/nextcloud';
 export {
+  type NextcloudFileColumnData,
+  normalizeNextcloudFolder,
+  parseNextcloudFileColumnData,
+  resolveNextcloudColumnAccount,
+  resolveNextcloudColumnFolder,
+} from './utils/nextcloud-folder';
+export {
+  isNextcloudFileMissingError,
+  mergeNextcloudFileRef,
+  nextcloudFileRefChanged,
+  nextcloudMetaKey,
+  NextcloudMetaRefreshCache,
+} from './utils/nextcloud-meta-refresh';
+export {
   nextcloudContentPath,
   nextcloudFilesPath,
   nextcloudMetaPath,

@@ -43,16 +43,23 @@ import {
 
 import { NEXTCLOUD_INTEGRATION_SCROLL_ANCHOR } from '../../../../desktop/dialogs/setting/navigation-constants';
 import { useSignalValue } from '../../../../modules/doc-info/utils';
+import {
+  parseNextcloudFileColumnData,
+  resolveNextcloudColumnAccount,
+  resolveNextcloudColumnFolder,
+} from '../../../../modules/integration/utils/nextcloud-folder';
 import { CircularProgress } from '../../components/loading';
 import { progressIconContainer } from '../../components/loading.css';
 import { NextcloudFileChip } from './chips';
 import { NextcloudFileCellController } from './controller';
 import { nextcloudFilePropertyModelConfig } from './define';
+import { NextcloudFolderConfig } from './folder-config';
 import { parseNextcloudFileCellValue } from './ops';
 import { NextcloudFilePicker } from './picker';
 import type {
   NextcloudFileCellJsonValueType,
   NextcloudFileCellRawValueType,
+  NextcloudFileColumnData,
 } from './schema';
 import * as styles from './style.css';
 
@@ -60,7 +67,7 @@ class NextcloudFileCellManager {
   private readonly cell: Cell<
     NextcloudFileCellRawValueType,
     NextcloudFileCellJsonValueType,
-    {}
+    NextcloudFileColumnData
   >;
   readonly selectCurrentCell: (editing: boolean) => void;
   readonly isEditing: ReadonlySignal<boolean>;
@@ -70,13 +77,17 @@ class NextcloudFileCellManager {
     parseNextcloudFileCellValue(this.cell.value$.value ?? [])
   );
 
+  columnData = computed(() =>
+    parseNextcloudFileColumnData(this.cell.property.data$.value)
+  );
+
   get readonly() {
     return this.cell.property.readonly$;
   }
 
   constructor(
     props: CellRenderProps<
-      {},
+      NextcloudFileColumnData,
       NextcloudFileCellRawValueType,
       NextcloudFileCellJsonValueType
     >,
@@ -91,12 +102,19 @@ class NextcloudFileCellManager {
       nextcloud
     );
   }
+
+  setColumnData(data: NextcloudFileColumnData) {
+    this.cell.property.dataUpdate(() => ({
+      defaultFolder: data.defaultFolder,
+      accountId: data.accountId,
+    }));
+  }
 }
 
 const NextcloudFileCellComponent: ForwardRefRenderFunction<
   DataViewCellLifeCycle,
   CellRenderProps<
-    {},
+    NextcloudFileColumnData,
     NextcloudFileCellRawValueType,
     NextcloudFileCellJsonValueType
   >
@@ -112,16 +130,49 @@ const NextcloudFileCellComponent: ForwardRefRenderFunction<
   );
 
   const files = useSignalValue(manager.files);
+  const columnData = useSignalValue(manager.columnData);
   const isEditing = useSignalValue(manager.isEditing);
+  const readonly = useSignalValue(manager.readonly);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
-  const account: NextcloudAccount | undefined = accounts[0];
+  const [missingKeys, setMissingKeys] = useState<Record<string, true>>({});
+  const account: NextcloudAccount | undefined = resolveNextcloudColumnAccount(
+    accounts,
+    columnData.accountId
+  );
   const connected = !!account;
+  const folder = resolveNextcloudColumnFolder(columnData, account);
+  const missingLabel = t['com.affine.database.nextcloud-file.missing']();
 
   useEffect(() => {
     nextcloud.listAccounts().catch(() => undefined);
   }, [nextcloud]);
+
+  const filesKey = files
+    .map(file => `${file.accountId}:${file.fileId}`)
+    .join('|');
+
+  const refreshFiles = useCallback(
+    async (force = false) => {
+      if (!filesKey) {
+        return;
+      }
+      try {
+        const result = await manager.controller.refreshFiles({ force });
+        setMissingKeys(
+          Object.fromEntries(result.missingKeys.map(key => [key, true]))
+        );
+      } catch (err) {
+        console.error('Failed to refresh Nextcloud file metadata', err);
+      }
+    },
+    [filesKey, manager.controller]
+  );
+
+  useEffect(() => {
+    refreshFiles(false).catch(() => undefined);
+  }, [refreshFiles]);
 
   useImperativeHandle(
     ref,
@@ -145,19 +196,43 @@ const NextcloudFileCellComponent: ForwardRefRenderFunction<
 
   const openPreview = useCallback(
     (file: NextcloudFileRef) => {
-      peekView.peekView
-        .open({
-          type: 'nextcloud-file',
-          data: { file },
-        })
-        .catch(err => {
-          console.error('Failed to open Nextcloud file preview', err);
-          if (file.webUrl) {
-            window.open(file.webUrl, '_blank', 'noopener,noreferrer');
+      const open = (next: NextcloudFileRef) => {
+        peekView.peekView
+          .open({
+            type: 'nextcloud-file',
+            data: { file: next },
+          })
+          .catch(err => {
+            console.error('Failed to open Nextcloud file preview', err);
+            if (next.webUrl) {
+              window.open(next.webUrl, '_blank', 'noopener,noreferrer');
+            }
+          });
+      };
+      nextcloud
+        .refreshFileMeta(file)
+        .then(result => {
+          if (result.status === 'missing') {
+            setMissingKeys(current => ({
+              ...current,
+              [`${file.accountId}:${file.fileId}`]: true,
+            }));
+            open(file);
+            return;
           }
-        });
+          if (
+            (result.status === 'updated' || result.status === 'fresh') &&
+            result.changed
+          ) {
+            manager.controller.replaceFile(result.file);
+            open(result.file);
+            return;
+          }
+          open(file);
+        })
+        .catch(() => open(file));
     },
-    [peekView]
+    [manager.controller, nextcloud, peekView]
   );
 
   const openInNextcloud = useCallback((file: NextcloudFileRef) => {
@@ -200,7 +275,7 @@ const NextcloudFileCellComponent: ForwardRefRenderFunction<
       setError(null);
       try {
         for (const file of selected) {
-          await manager.controller.uploadFile(file, account);
+          await manager.controller.uploadFile(file, account, columnData);
         }
       } catch (err) {
         console.error('Failed to upload file to Nextcloud', err);
@@ -211,7 +286,7 @@ const NextcloudFileCellComponent: ForwardRefRenderFunction<
         setUploading(false);
       }
     },
-    [account, manager.controller, t]
+    [account, columnData, manager.controller, t]
   );
 
   const chooseFiles = useCallback(() => {
@@ -300,6 +375,13 @@ const NextcloudFileCellComponent: ForwardRefRenderFunction<
             </div>
           ) : null}
           {renderActions()}
+          <NextcloudFolderConfig
+            data={columnData}
+            account={account}
+            accounts={accounts}
+            readonly={readonly}
+            onChange={data => manager.setColumnData(data)}
+          />
           {error ? <div className={styles.errorText}>{error}</div> : null}
         </div>
       );
@@ -322,6 +404,14 @@ const NextcloudFileCellComponent: ForwardRefRenderFunction<
                   height={18}
                 />
                 <div className={styles.fileName}>{file.name}</div>
+                {missingKeys[`${file.accountId}:${file.fileId}`] ? (
+                  <div
+                    className={styles.missingHint}
+                    data-testid={`nextcloud-file-missing-${file.fileId}`}
+                  >
+                    {missingLabel}
+                  </div>
+                ) : null}
               </div>
               <Menu
                 items={
@@ -347,6 +437,13 @@ const NextcloudFileCellComponent: ForwardRefRenderFunction<
                       prefixIcon={<DownloadIcon width={20} height={20} />}
                     >
                       {t['com.affine.database.nextcloud-file.download']()}
+                    </MenuItem>
+                    <MenuItem
+                      onClick={() => {
+                        refreshFiles(true).catch(() => undefined);
+                      }}
+                    >
+                      {t['com.affine.database.nextcloud-file.refresh']()}
                     </MenuItem>
                     <MenuItem
                       onClick={event => {
@@ -377,6 +474,13 @@ const NextcloudFileCellComponent: ForwardRefRenderFunction<
           ))}
         </div>
         <div className={styles.uploadContainer}>{renderActions()}</div>
+        <NextcloudFolderConfig
+          data={columnData}
+          account={account}
+          accounts={accounts}
+          readonly={readonly}
+          onChange={data => manager.setColumnData(data)}
+        />
         {error ? <div className={styles.errorText}>{error}</div> : null}
       </div>
     );
@@ -401,6 +505,8 @@ const NextcloudFileCellComponent: ForwardRefRenderFunction<
           <NextcloudFileChip
             key={`${file.accountId}:${file.fileId}`}
             file={file}
+            missing={!!missingKeys[`${file.accountId}:${file.fileId}`]}
+            missingLabel={missingLabel}
             onPreview={openPreview}
           />
         ))}
@@ -410,6 +516,7 @@ const NextcloudFileCellComponent: ForwardRefRenderFunction<
         accountId={account?.id ?? null}
         connected={connected}
         client={nextcloud}
+        initialPath={folder}
         onClose={() => setPickerOpen(false)}
         onSelect={selected => {
           manager.controller.appendFiles(selected);

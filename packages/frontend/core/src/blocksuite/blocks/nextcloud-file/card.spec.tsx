@@ -108,6 +108,30 @@ describe('NextcloudFileCard', () => {
     expect(onConnect).toHaveBeenCalled();
   });
 
+  test('shows a missing-file state and refresh action', () => {
+    const onRefresh = vi.fn();
+    render(
+      <NextcloudFileCard
+        file={file}
+        url={file.webUrl}
+        status="missing"
+        onPreview={vi.fn()}
+        onOpenInNextcloud={vi.fn()}
+        onRefresh={onRefresh}
+      />
+    );
+
+    expect(screen.getByTestId('nextcloud-file-card').dataset.status).toBe(
+      'missing'
+    );
+    expect(screen.getByTestId('nextcloud-file-card-missing')).not.toBeNull();
+    expect(screen.getByTestId('nextcloud-file-card-fallback').textContent).toBe(
+      'com.affine.note.nextcloud-file.missing'
+    );
+    fireEvent.click(screen.getByTestId('nextcloud-file-card-refresh'));
+    expect(onRefresh).toHaveBeenCalled();
+  });
+
   test('shows metadata fallback copy when resolve fails', () => {
     render(
       <NextcloudFileCard

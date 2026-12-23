@@ -20,6 +20,7 @@ export type NextcloudFilePickerProps = {
   accountId: string | null;
   connected: boolean;
   client: NextcloudPickerClient;
+  initialPath?: string;
   onClose: () => void;
   onSelect: (files: NextcloudFileRef[]) => void;
   onConnect?: () => void;
@@ -43,6 +44,7 @@ export const NextcloudFilePicker = ({
   accountId,
   connected,
   client,
+  initialPath = '/',
   onClose,
   onSelect,
   onConnect,
@@ -51,7 +53,8 @@ export const NextcloudFilePicker = ({
   const t = useI18n();
   const browseErrorMessage =
     t['com.affine.database.nextcloud-file.browse-error']();
-  const [path, setPath] = useState('/');
+  const startPath = initialPath || '/';
+  const [path, setPath] = useState(startPath);
   const [query, setQuery] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -91,9 +94,9 @@ export const NextcloudFilePicker = ({
     }
     setQuery('');
     setSelected({});
-    setPath('/');
-    load('/', '').catch(() => undefined);
-  }, [load, open]);
+    setPath(startPath);
+    load(startPath, '').catch(() => undefined);
+  }, [load, open, startPath]);
 
   const selectedFiles = useMemo(() => Object.values(selected), [selected]);
 

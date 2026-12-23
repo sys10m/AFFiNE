@@ -123,3 +123,60 @@ test('authenticated Nextcloud proxy uploads, lists, streams, and previews files'
 
   t.truthy(user.id);
 });
+
+test('resolves renamed and moved Nextcloud files by immutable oc:fileid', async t => {
+  const nextcloud = await createMockNextcloud();
+  t.teardown(() => nextcloud.server.close());
+
+  await using app = await createApp({
+    imports: [
+      ConfigModule.override({
+        nextcloud: {
+          enabled: true,
+          allowInsecureHttp: true,
+          blockPrivateNetwork: false,
+        },
+      }),
+    ],
+  });
+
+  await app.signup();
+  const linked = await gql(
+    app,
+    `mutation linkNextcloudAccount($input: LinkNextcloudAccountInput!) {
+      linkNextcloudAccount(input: $input) {
+        id
+      }
+    }`,
+    {
+      input: {
+        serverUrl: nextcloud.baseUrl,
+        username: nextcloud.username,
+        appPassword: nextcloud.password,
+        rootFolder: '/AFFiNE',
+      },
+    }
+  );
+  const accountId = linked.linkNextcloudAccount.id;
+  const upload = await app
+    .POST(
+      `/api/nextcloud/accounts/${accountId}/upload?filename=hello.txt&path=/AFFiNE/docs`
+    )
+    .set('Content-Type', 'text/plain')
+    .send(Buffer.from('hello from controller'))
+    .expect(201);
+
+  const fileId = upload.body.fileId as string;
+  t.truthy(fileId);
+  t.is(upload.body.path, '/AFFiNE/docs/hello.txt');
+
+  await nextcloud.move('/AFFiNE/docs/hello.txt', '/AFFiNE/archive/renamed.txt');
+
+  const meta = await app
+    .GET(`/api/nextcloud/accounts/${accountId}/files/${fileId}/meta`)
+    .expect(200);
+  t.is(meta.body.fileId, fileId);
+  t.is(meta.body.name, 'renamed.txt');
+  t.is(meta.body.path, '/AFFiNE/archive/renamed.txt');
+  t.is(meta.body.webUrl, `${nextcloud.baseUrl}/f/${fileId}`);
+});

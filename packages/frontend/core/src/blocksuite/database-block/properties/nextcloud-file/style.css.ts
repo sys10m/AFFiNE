@@ -108,6 +108,47 @@ export const chipName = style({
   lineHeight: '22px',
 });
 
+export const chipMissing = style({
+  opacity: 0.72,
+  outline: `1px dashed ${cssVarV2.status.error}`,
+});
+
+export const chipMissingLabel = style({
+  color: cssVarV2.status.error,
+  fontSize: '10px',
+  lineHeight: '16px',
+  flexShrink: 0,
+});
+
+export const folderConfig = style({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '6px',
+  padding: '8px 12px',
+  borderTop: `1px solid ${cssVarV2.layer.insideBorder.border}`,
+});
+
+export const folderConfigActions = style({
+  display: 'flex',
+  gap: '8px',
+});
+
+export const accountSelect = style({
+  width: '100%',
+  fontSize: '12px',
+  padding: '6px 8px',
+  borderRadius: '6px',
+  border: `1px solid ${cssVarV2.layer.insideBorder.border}`,
+  backgroundColor: cssVarV2.layer.background.primary,
+  color: cssVarV2.text.primary,
+});
+
+export const missingHint = style({
+  color: cssVarV2.status.error,
+  fontSize: '12px',
+  padding: '0 8px 4px',
+});
+
 export const uploadContainer = style({
   display: 'flex',
   flexDirection: 'column',

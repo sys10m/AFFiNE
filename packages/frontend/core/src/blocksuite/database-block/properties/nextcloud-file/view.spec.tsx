@@ -53,6 +53,24 @@ describe('Nextcloud file chips and cell actions', () => {
     expect(onPreview).toHaveBeenCalledWith(file);
   });
 
+  test('shows a missing indicator without hiding the cached filename', () => {
+    render(
+      <NextcloudFileChip
+        file={file}
+        missing
+        missingLabel="Missing or moved in Nextcloud"
+        onPreview={vi.fn()}
+      />
+    );
+
+    const chip = screen.getByTestId('nextcloud-file-chip-42');
+    expect(chip.textContent).toContain('photo.png');
+    expect(chip.dataset.missing).toBe('true');
+    expect(
+      screen.getByTestId('nextcloud-file-chip-missing-42').textContent
+    ).toBe('Missing or moved in Nextcloud');
+  });
+
   test('adds a chip after upload and removes the file ref', async () => {
     let value: NextcloudFileRef[] = [];
     const controller = new NextcloudFileCellController(
