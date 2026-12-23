@@ -63,6 +63,7 @@ import { CopilotModule, CopilotWorkerModule } from './plugins/copilot';
 import { GCloudModule } from './plugins/gcloud';
 import { IndexerModule } from './plugins/indexer';
 import { LicenseModule } from './plugins/license';
+import { NextcloudModule } from './plugins/nextcloud';
 import { OAuthModule } from './plugins/oauth';
 import { PaymentModule } from './plugins/payment';
 import { WorkerModule } from './plugins/worker';
@@ -216,6 +217,7 @@ export function buildAppModule(env: Env) {
       CaptchaModule,
       OAuthModule,
       CalendarModule,
+      NextcloudModule,
       TelemetryModule,
       CommentModule
     )

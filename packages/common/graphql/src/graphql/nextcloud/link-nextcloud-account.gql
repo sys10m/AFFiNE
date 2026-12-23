@@ -1,0 +1,10 @@
+mutation linkNextcloudAccount($input: LinkNextcloudAccountInput!) {
+  linkNextcloudAccount(input: $input) {
+    id
+    serverUrl
+    username
+    rootFolder
+    createdAt
+    updatedAt
+  }
+}

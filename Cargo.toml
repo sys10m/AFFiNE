@@ -1,6 +1,7 @@
 [workspace]
 members = [
   "./packages/backend/native",
+  "./packages/backend/safefetch",
   "./packages/common/native",
   "./packages/frontend/mobile-native",
   "./packages/frontend/native",
@@ -81,7 +82,7 @@ resolver = "3"
   rayon = "1.10"
   redis = { version = "1.6", features = ["tokio-comp", "tokio-rustls-comp"] }
   rubato = "0.16"
-  safefetch = "0.1.0"
+  safefetch = { path = "./packages/backend/safefetch" }
   schemars = "1.2"
   screencapturekit = "0.3"
   serde = "1"

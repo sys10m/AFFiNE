@@ -7,6 +7,7 @@ import { WorkspaceByokSetting } from '../byok';
 import { CalendarSettingPanel } from './calendar/setting-panel';
 import MCPIcon from './mcp-server/MCP.inline.svg';
 import { McpServerSettingPanel } from './mcp-server/setting-panel';
+import { NextcloudSettingPanel } from './nextcloud/setting-panel';
 import { ReadwiseSettingPanel } from './readwise/setting-panel';
 
 type IntegrationCard = {
@@ -33,6 +34,14 @@ const INTEGRATION_LIST = [
     desc: 'com.affine.integration.calendar.desc',
     icon: <TodayIcon />,
     setting: <CalendarSettingPanel />,
+    cloud: true,
+  },
+  {
+    id: 'nextcloud' as const,
+    name: 'com.affine.integration.nextcloud.name',
+    desc: 'com.affine.integration.nextcloud.desc',
+    icon: <Logo1Icon />,
+    setting: <NextcloudSettingPanel />,
     cloud: true,
   },
   {

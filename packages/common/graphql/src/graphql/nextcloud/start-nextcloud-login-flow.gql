@@ -1,0 +1,7 @@
+mutation startNextcloudLoginFlow($input: StartNextcloudLoginFlowInput!) {
+  startNextcloudLoginFlow(input: $input) {
+    loginUrl
+    pollToken
+    pollEndpoint
+  }
+}

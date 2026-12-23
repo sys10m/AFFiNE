@@ -1707,6 +1707,13 @@ export interface LinkCalendarAccountInput {
   redirectUri?: InputMaybe<Scalars['String']['input']>;
 }
 
+export interface LinkNextcloudAccountInput {
+  appPassword: Scalars['String']['input'];
+  rootFolder?: InputMaybe<Scalars['String']['input']>;
+  serverUrl: Scalars['String']['input'];
+  username: Scalars['String']['input'];
+}
+
 export interface ListUserInput {
   features?: InputMaybe<Array<FeatureType>>;
   first?: InputMaybe<Scalars['Int']['input']>;
@@ -1912,8 +1919,10 @@ export interface Mutation {
   leaveWorkspace: Scalars['Boolean']['output'];
   linkCalDAVAccount: CalendarAccountObjectType;
   linkCalendarAccount: Scalars['String']['output'];
+  linkNextcloudAccount: NextcloudAccountObjectType;
   /** mention user in a doc */
   mentionUser: Scalars['ID']['output'];
+  pollNextcloudLoginFlow: Maybe<NextcloudAccountObjectType>;
   previewLicense: AdminLicensePreview;
   probeWorkspaceByokDraft: WorkspaceByokProbeResultType;
   probeWorkspaceByokProfile: WorkspaceByokProbeResultType;
@@ -1956,8 +1965,10 @@ export interface Mutation {
   sendVerifyEmail: Scalars['Boolean']['output'];
   setBlob: Scalars['String']['output'];
   settleTranscriptTask: Maybe<TranscriptionResultType>;
+  startNextcloudLoginFlow: NextcloudLoginFlowObjectType;
   submitTranscriptTask: Maybe<TranscriptionResultType>;
   unlinkCalendarAccount: Scalars['Boolean']['output'];
+  unlinkNextcloudAccount: Scalars['Boolean']['output'];
   /** update app configuration */
   updateAppConfig: Scalars['JSONObject']['output'];
   updateCalendarAccount: Maybe<CalendarAccountObjectType>;
@@ -1967,6 +1978,7 @@ export interface Mutation {
   updateCopilotSession: Scalars['String']['output'];
   updateDocDefaultRole: Scalars['Boolean']['output'];
   updateDocUserRole: Scalars['Boolean']['output'];
+  updateNextcloudAccount: Maybe<NextcloudAccountObjectType>;
   updateProfile: UserType;
   /** Update a reply content */
   updateReply: Scalars['Boolean']['output'];
@@ -2219,8 +2231,16 @@ export interface MutationLinkCalendarAccountArgs {
   input: LinkCalendarAccountInput;
 }
 
+export interface MutationLinkNextcloudAccountArgs {
+  input: LinkNextcloudAccountInput;
+}
+
 export interface MutationMentionUserArgs {
   input: MentionInput;
+}
+
+export interface MutationPollNextcloudLoginFlowArgs {
+  input: PollNextcloudLoginFlowInput;
 }
 
 export interface MutationPreviewLicenseArgs {
@@ -2371,6 +2391,10 @@ export interface MutationSettleTranscriptTaskArgs {
   workspaceId: Scalars['String']['input'];
 }
 
+export interface MutationStartNextcloudLoginFlowArgs {
+  input: StartNextcloudLoginFlowInput;
+}
+
 export interface MutationSubmitTranscriptTaskArgs {
   blob?: InputMaybe<Scalars['Upload']['input']>;
   blobId: Scalars['String']['input'];
@@ -2380,6 +2404,10 @@ export interface MutationSubmitTranscriptTaskArgs {
 }
 
 export interface MutationUnlinkCalendarAccountArgs {
+  accountId: Scalars['String']['input'];
+}
+
+export interface MutationUnlinkNextcloudAccountArgs {
   accountId: Scalars['String']['input'];
 }
 
@@ -2406,6 +2434,11 @@ export interface MutationUpdateDocDefaultRoleArgs {
 
 export interface MutationUpdateDocUserRoleArgs {
   input: UpdateDocUserRoleInput;
+}
+
+export interface MutationUpdateNextcloudAccountArgs {
+  accountId: Scalars['String']['input'];
+  rootFolder: Scalars['String']['input'];
 }
 
 export interface MutationUpdateProfileArgs {
@@ -2463,6 +2496,23 @@ export interface MutationUploadCommentAttachmentArgs {
 
 export interface MutationVerifyEmailArgs {
   token: Scalars['String']['input'];
+}
+
+export interface NextcloudAccountObjectType {
+  __typename?: 'NextcloudAccountObjectType';
+  createdAt: Scalars['DateTime']['output'];
+  id: Scalars['String']['output'];
+  rootFolder: Scalars['String']['output'];
+  serverUrl: Scalars['String']['output'];
+  updatedAt: Scalars['DateTime']['output'];
+  username: Scalars['String']['output'];
+}
+
+export interface NextcloudLoginFlowObjectType {
+  __typename?: 'NextcloudLoginFlowObjectType';
+  loginUrl: Scalars['String']['output'];
+  pollEndpoint: Scalars['String']['output'];
+  pollToken: Scalars['String']['output'];
 }
 
 export interface NoCopilotProviderAvailableDataType {
@@ -2654,6 +2704,13 @@ export enum Permission {
   Collaborator = 'Collaborator',
   External = 'External',
   Owner = 'Owner',
+}
+
+export interface PollNextcloudLoginFlowInput {
+  pollEndpoint: Scalars['String']['input'];
+  pollToken: Scalars['String']['input'];
+  rootFolder?: InputMaybe<Scalars['String']['input']>;
+  serverUrl: Scalars['String']['input'];
 }
 
 export interface ProbeWorkspaceByokDraftInput {
@@ -3075,6 +3132,7 @@ export interface ServerConfigType {
   initialized: Scalars['Boolean']['output'];
   /** server identical name could be shown as badge on user interface */
   name: Scalars['String']['output'];
+  nextcloudEnabled: Scalars['Boolean']['output'];
   oauthProviders: Array<OAuthProviderType>;
   /** server type */
   type: ServerDeploymentType;
@@ -3121,6 +3179,10 @@ export interface SpaceShouldHaveOnlyOneOwnerDataType {
 export interface SsrfBlockedErrorDataType {
   __typename?: 'SsrfBlockedErrorDataType';
   reason: Scalars['String']['output'];
+}
+
+export interface StartNextcloudLoginFlowInput {
+  serverUrl: Scalars['String']['input'];
 }
 
 export interface StreamObject {
@@ -3485,6 +3547,7 @@ export interface UserType {
   invoices: Array<InvoiceType>;
   /** User name */
   name: Scalars['String']['output'];
+  nextcloudAccounts: Array<NextcloudAccountObjectType>;
   /** Get current user notifications */
   notifications: PaginatedNotificationObjectType;
   quota: UserQuotaType;
@@ -7184,6 +7247,99 @@ export type MentionUserMutation = {
   mentionUser: string;
 };
 
+export type LinkNextcloudAccountMutationVariables = Exact<{
+  input: LinkNextcloudAccountInput;
+}>;
+
+export type LinkNextcloudAccountMutation = {
+  __typename?: 'Mutation';
+  linkNextcloudAccount: {
+    __typename?: 'NextcloudAccountObjectType';
+    id: string;
+    serverUrl: string;
+    username: string;
+    rootFolder: string;
+    createdAt: string;
+    updatedAt: string;
+  };
+};
+
+export type NextcloudAccountsQueryVariables = Exact<{ [key: string]: never }>;
+
+export type NextcloudAccountsQuery = {
+  __typename?: 'Query';
+  currentUser: {
+    __typename?: 'UserType';
+    nextcloudAccounts: Array<{
+      __typename?: 'NextcloudAccountObjectType';
+      id: string;
+      serverUrl: string;
+      username: string;
+      rootFolder: string;
+      createdAt: string;
+      updatedAt: string;
+    }>;
+  } | null;
+};
+
+export type PollNextcloudLoginFlowMutationVariables = Exact<{
+  input: PollNextcloudLoginFlowInput;
+}>;
+
+export type PollNextcloudLoginFlowMutation = {
+  __typename?: 'Mutation';
+  pollNextcloudLoginFlow: {
+    __typename?: 'NextcloudAccountObjectType';
+    id: string;
+    serverUrl: string;
+    username: string;
+    rootFolder: string;
+    createdAt: string;
+    updatedAt: string;
+  } | null;
+};
+
+export type StartNextcloudLoginFlowMutationVariables = Exact<{
+  input: StartNextcloudLoginFlowInput;
+}>;
+
+export type StartNextcloudLoginFlowMutation = {
+  __typename?: 'Mutation';
+  startNextcloudLoginFlow: {
+    __typename?: 'NextcloudLoginFlowObjectType';
+    loginUrl: string;
+    pollToken: string;
+    pollEndpoint: string;
+  };
+};
+
+export type UnlinkNextcloudAccountMutationVariables = Exact<{
+  accountId: Scalars['String']['input'];
+}>;
+
+export type UnlinkNextcloudAccountMutation = {
+  __typename?: 'Mutation';
+  unlinkNextcloudAccount: boolean;
+};
+
+export type UpdateNextcloudAccountMutationVariables = Exact<{
+  accountId: Scalars['String']['input'];
+  rootFolder: Scalars['String']['input'];
+}>;
+
+export type UpdateNextcloudAccountMutation = {
+  __typename?: 'Mutation';
+  updateNextcloudAccount: {
+    __typename?: 'NextcloudAccountObjectType';
+    id: string;
+    serverUrl: string;
+    username: string;
+    rootFolder: string;
+    createdAt: string;
+    updatedAt: string;
+  } | null;
+};
+
 export type PricesQueryVariables = Exact<{ [key: string]: never }>;
 
 export type PricesQuery = {
@@ -8349,6 +8505,11 @@ export type Queries =
       response: McpCredentialsQuery;
     }
   | {
+      name: 'nextcloudAccountsQuery';
+      variables: NextcloudAccountsQueryVariables;
+      response: NextcloudAccountsQuery;
+    }
+  | {
       name: 'pricesQuery';
       variables: PricesQueryVariables;
       response: PricesQuery;
@@ -8729,6 +8890,31 @@ export type Mutations =
       name: 'mentionUserMutation';
       variables: MentionUserMutationVariables;
       response: MentionUserMutation;
+    }
+  | {
+      name: 'linkNextcloudAccountMutation';
+      variables: LinkNextcloudAccountMutationVariables;
+      response: LinkNextcloudAccountMutation;
+    }
+  | {
+      name: 'pollNextcloudLoginFlowMutation';
+      variables: PollNextcloudLoginFlowMutationVariables;
+      response: PollNextcloudLoginFlowMutation;
+    }
+  | {
+      name: 'startNextcloudLoginFlowMutation';
+      variables: StartNextcloudLoginFlowMutationVariables;
+      response: StartNextcloudLoginFlowMutation;
+    }
+  | {
+      name: 'unlinkNextcloudAccountMutation';
+      variables: UnlinkNextcloudAccountMutationVariables;
+      response: UnlinkNextcloudAccountMutation;
+    }
+  | {
+      name: 'updateNextcloudAccountMutation';
+      variables: UpdateNextcloudAccountMutationVariables;
+      response: UpdateNextcloudAccountMutation;
     }
   | {
       name: 'publishPageMutation';
